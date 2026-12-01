@@ -5,8 +5,9 @@ LV_FONT_DECLARE(ui_font);
 
 static lv_obj_t *power_label, *color_label, *brightness_label, *status_label, *status_dot;
 static lv_obj_t *lamp, *lamp_base, *power_btn, *swatches[9];
-static const uint32_t BG = 0x0b1628, CARD = 0x142840, TEXT = 0xe3f3ff, MUTED = 0x94adc7;
-static const uint32_t ACCENT = 0x38d9ff, EDGE = 0x294b6d;
+static const uint32_t BG = 0xeaf2f8, CARD = 0xf7fafd, TEXT = 0x183047, MUTED = 0x48627a;
+static const uint32_t ACCENT = 0x007287, EDGE = 0x768ca0;
+static const uint32_t STATUS_PREPARING = 0x926200;
 
 static lv_obj_t *label(lv_obj_t *parent, const char *text, int x, int y, uint32_t color)
 {
@@ -83,7 +84,6 @@ void ui_refresh_light(void)
     lv_label_set_text(btn_label, state.on ? LV_SYMBOL_POWER "  关灯" : LV_SYMBOL_POWER "  开灯");
     lv_obj_center(btn_label);
     for (int i = 0; i < 9; ++i) {
-        // Thin cyan selection ring on the dark canvas; avoid heavy dark borders.
         lv_obj_set_style_border_width(swatches[i], 1, 0);
         lv_obj_set_style_border_color(swatches[i], lv_color_hex(state.color == i ? ACCENT : EDGE), 0);
     }
@@ -92,10 +92,10 @@ void ui_refresh_light(void)
 void ui_voice_status(voice_status_t status)
 {
     const char *text = "语音准备中";
-    uint32_t color = 0xffd166;
-    if (status == VOICE_IDLE) { text = "离线语音已就绪"; color = 0x46e0b8; }
+    uint32_t color = STATUS_PREPARING;
+    if (status == VOICE_IDLE) { text = "离线语音已就绪"; color = 0x087851; }
     if (status == VOICE_LISTENING) { text = "请说指令 · 自动续期"; color = ACCENT; }
-    if (status == VOICE_ERROR) { text = "语音暂不可用"; color = 0xff6e84; }
+    if (status == VOICE_ERROR) { text = "语音暂不可用"; color = 0xb32e4e; }
     lv_label_set_text(status_label, text);
     lv_obj_set_style_bg_color(status_dot, lv_color_hex(color), 0);
 }
@@ -107,7 +107,7 @@ void ui_init(void)
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
     lv_obj_set_style_text_font(screen, &ui_font, 0);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_t *title = label(screen, "声控小灯", 0, 0, TEXT);
+    lv_obj_t *title = label(screen, "离线语音灯控", 0, 0, TEXT);
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 12);
     box(screen, 20, 21, 28, 2, ACCENT, 1);
     box(screen, 192, 21, 28, 2, ACCENT, 1);
@@ -137,7 +137,7 @@ void ui_init(void)
     }
     button(screen, LV_SYMBOL_MINUS "  调暗", 12, 232, 102, 32, CARD, CMD_DIMMER);
     button(screen, LV_SYMBOL_PLUS "  调亮", 126, 232, 102, 32, CARD, CMD_BRIGHTER);
-    status_dot = box(screen, 15, 277, 6, 6, 0xffd166, 3);
+    status_dot = box(screen, 15, 277, 6, 6, STATUS_PREPARING, 3);
     status_label = label(screen, "语音准备中", 29, 272, MUTED);
     label(screen, "唤醒词：嗨乐鑫", 15, 297, MUTED);
     ui_refresh_light();
